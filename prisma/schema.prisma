@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  clerkId      String    @unique
+  name         String
+  username     String    @unique
+  avatarUrl    String?
+  facebookUrl  String?
+  instagramUrl String?
+  isVerified   Boolean   @default(false)
+  rating       Float     @default(0)
+  ratingCount  Int       @default(0)
+  createdAt    DateTime  @default(now())
+  listings     Listing[]
+}
+
+model Listing {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  price       Int
+  category    String
+  city        String
+  images      String[]
+  status      String    @default("ACTIVE")
+  views       Int       @default(0)
+  isBoosted   Boolean   @default(false)
+  boostTier   String?
+  boostEnds   DateTime?
+  score       Float     @default(0)
+  createdAt   DateTime  @default(now())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+}
+
+model Report {
+  id         String   @id @default(cuid())
+  listingId  String
+  reporterId String
+  reason     String
+  resolved   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
